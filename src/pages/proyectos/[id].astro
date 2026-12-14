@@ -1,0 +1,111 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PERFIL } from '../../data/perfil';
+import { formatearFecha, estimarLectura } from '../../utils/format';
+
+export async function getStaticPaths() {
+  const proyectos = await getCollection('proyectos', ({ data }) => !data.draft);
+  return proyectos.map((proyecto) => ({
+    params: { id: proyecto.id },
+    props: { proyecto },
+  }));
+}
+
+const { proyecto } = Astro.props;
+const { Content, headings } = await render(proyecto);
+const { title, date, category, summary, stack } = proyecto.data;
+
+const lecturaMin = estimarLectura(proyecto.body);
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+<BaseLayout
+  title={`${title} — ${PERFIL.nombre}`}
+  description={summary}
+>
+  <article class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+    <!-- Breadcrumb -->
+    <nav class="flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400 mb-6" aria-label="Ruta de navegación">
+      <a href="/" class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors">Inicio</a>
+      <span aria-hidden="true">/</span>
+      <a href="/proyectos" class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors">Proyectos</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-slate-700 dark:text-slate-300 truncate">{proyecto.id}</span>
+    </nav>
+
+    <!-- Encabezado del documento -->
+    <header class="pb-8 mb-10 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-mono text-slate-500 dark:text-slate-400 mb-4">
+        <span class="inline-flex items-center gap-1.5 text-blue-700 dark:text-blue-400 font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400" aria-hidden="true"></span>
+          {category}
+        </span>
+        <span aria-hidden="true">·</span>
+        <time datetime={date.toISOString()}>{formatearFecha(date)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{lecturaMin} min de lectura</span>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-slate-950 dark:text-white leading-tight mb-4">
+        {title}
+      </h1>
+
+      <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl mb-6">
+        {summary}
+      </p>
+
+      {stack.length > 0 && (
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-mono text-slate-500 dark:text-slate-400 mr-1">Stack:</span>
+          {stack.map((tech) => (
+            <span class="px-2.5 py-1 text-xs font-mono rounded bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
+              {tech}
+            </span>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <!-- Cuerpo + Tabla de contenidos -->
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_220px] gap-10 items-start">
+      <div class="prose-tech min-w-0">
+        <Content />
+      </div>
+
+      {tocHeadings.length > 0 && (
+        <aside class="hidden lg:block sticky top-24 border-l border-slate-200 dark:border-slate-800 pl-4" aria-label="En este documento">
+          <p class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+            En este documento
+          </p>
+          <ul class="space-y-2 text-xs">
+            {tocHeadings.map((h) => (
+              <li class:list={[h.depth === 3 && 'pl-3']}>
+                <a
+                  href={`#${h.slug}`}
+                  class="block text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors leading-snug"
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+    </div>
+
+    <!-- Pie de artículo -->
+    <footer class="mt-14 pt-6 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <a
+        href="/proyectos"
+        class="inline-flex items-center gap-2 text-sm font-mono font-medium text-slate-700 dark:text-slate-300 hover:text-blue-700 dark:hover:text-blue-400 transition-colors"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m12 19-7-7 7-7"></path>
+          <path d="M19 12H5"></path>
+        </svg>
+        Volver a Proyectos
+      </a>
+    </footer>
+  </article>
+</BaseLayout>

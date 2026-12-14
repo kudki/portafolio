@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PERFIL } from '../data/perfil';
+import { HERRAMIENTAS, type EstadoHerramienta } from '../data/herramientas';
+
+const estadoConfig: Record<EstadoHerramienta, { label: string; classes: string }> = {
+  disponible: {
+    label: 'Disponible',
+    classes:
+      'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-900/60',
+  },
+  'en-desarrollo': {
+    label: 'En preparación',
+    classes:
+      'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-900/60',
+  },
+  planificada: {
+    label: 'Planificada',
+    classes:
+      'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700',
+  },
+};
+---
+
+<BaseLayout
+  title={`Herramientas — ${PERFIL.nombre}`}
+  description="Utilidades prácticas y herramientas ligeras diseñadas para operaciones de TI, infraestructura y soporte técnico."
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+    <header class="pb-8 mb-8 border-b border-slate-200 dark:border-slate-800">
+      <p class="text-xs font-mono uppercase tracking-wider text-blue-700 dark:text-blue-400 mb-2">
+        Utilidades prácticas
+      </p>
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 dark:text-white mb-3">
+        Herramientas
+      </h1>
+      <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
+        Espacio reservado para pequeñas aplicaciones web, calculadoras técnicas y plantillas de ejecución local diseñadas para resolver tareas frecuentes de infraestructura sin dependencias pesadas.
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
+      {HERRAMIENTAS.map((item) => {
+        const badge = estadoConfig[item.estado];
+        const disponible = item.estado === 'disponible' && Boolean(item.url);
+
+        return (
+          <article class="flex flex-col justify-between rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-6">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  {item.categoria}
+                </span>
+                <span class:list={['px-2 py-0.5 text-[11px] font-mono rounded border', badge.classes]}>
+                  {badge.label}
+                </span>
+              </div>
+
+              <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100 tracking-tight mb-2">
+                {item.nombre}
+              </h2>
+
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
+                {item.descripcion}
+              </p>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-1.5">
+                {item.tecnologias.map((t) => (
+                  <span class="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                    {t}
+                  </span>
+                ))}
+              </div>
+
+              {disponible ? (
+                <a
+                  href={item.url}
+                  target={item.externa ? '_blank' : undefined}
+                  rel={item.externa ? 'noopener noreferrer' : undefined}
+                  class="shrink-0 inline-flex items-center gap-1 text-xs font-mono font-medium text-blue-700 dark:text-blue-400 hover:underline"
+                >
+                  Abrir
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                </a>
+              ) : (
+                <span class="shrink-0 text-xs font-mono text-slate-400 dark:text-slate-500">
+                  Próximamente
+                </span>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <!-- Nota técnica de extensibilidad -->
+    <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-5 sm:p-6">
+      <h2 class="text-sm font-mono font-semibold text-slate-900 dark:text-slate-100 mb-1.5">
+        // Arquitectura preparada para nuevas utilidades
+      </h2>
+      <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        Cada herramienta puede alojarse directamente como una ruta estática bajo <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">/herramientas/[nombre]</code> o enlazarse a un repositorio externo editando <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">src/data/herramientas.ts</code>.
+      </p>
+    </div>
+  </div>
+</BaseLayout>

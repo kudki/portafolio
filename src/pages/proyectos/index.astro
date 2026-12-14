@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { PERFIL } from '../../data/perfil';
+
+const proyectos = (await getCollection('proyectos', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const categorias = Array.from(new Set(proyectos.map((p) => p.data.category)));
+---
+
+<BaseLayout
+  title={`Proyectos y Casos de Estudio — ${PERFIL.nombre}`}
+  description="Casos reales de arquitectura, continuidad operacional, infraestructura y modernización de TI."
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+    <header class="pb-8 mb-8 border-b border-slate-200 dark:border-slate-800">
+      <p class="text-xs font-mono uppercase tracking-wider text-blue-700 dark:text-blue-400 mb-2">
+        Archivo técnico · {proyectos.length} {proyectos.length === 1 ? 'documento' : 'documentos'}
+      </p>
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 dark:text-white mb-3">
+        Proyectos y Casos de Estudio
+      </h1>
+      <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
+        Registro técnico de decisiones de arquitectura, migraciones, control de cambios y soluciones implementadas con foco en estabilidad, trazabilidad y control de costos.
+      </p>
+
+      {categorias.length > 0 && (
+        <div class="flex flex-wrap items-center gap-2 mt-6">
+          <span class="text-xs font-mono text-slate-500 dark:text-slate-400">Categorías:</span>
+          {categorias.map((cat) => (
+            <span class="px-2.5 py-1 text-xs font-mono rounded-md bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
+              {cat}
+            </span>
+          ))}
+        </div>
+      )}
+    </header>
+
+    {proyectos.length > 0 ? (
+      <div class="grid grid-cols-1 gap-5">
+        {proyectos.map((proyecto) => (
+          <ProjectCard proyecto={proyecto} />
+        ))}
+      </div>
+    ) : (
+      <div class="rounded-lg border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center">
+        <p class="text-sm font-mono text-slate-500 dark:text-slate-400">
+          Aún no hay casos de estudio publicados en <code>src/content/proyectos/</code>.
+        </p>
+      </div>
+    )}
+  </div>
+</BaseLayout>
